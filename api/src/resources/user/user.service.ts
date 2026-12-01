@@ -5,10 +5,10 @@ import {
 } from '@nestjs/common';
 import type { NewUser, User } from '@db';
 import { and, eq, isNull, ne } from 'drizzle-orm';
-import { users } from '@/drizzle/schema/entities/user.js';
-import { DrizzleService } from '@/providers/drizzle/drizzle.service.js';
-import { hashPassword } from '@/utils/password.js';
-import { isUniqueViolation } from '@/utils/query-violations.js';
+import { users } from '../../drizzle/schema/entities/user.js';
+import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
+import { hashPassword } from '../../utils/password.js';
+import { isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { UserEntity } from './entities/user.entity.js';

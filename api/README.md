@@ -44,6 +44,15 @@ $ yarn start:dev
 $ yarn start:prod
 ```
 
+## API documentation
+
+With the API running, access Swagger UI at [http://localhost:3000/docs](http://localhost:3000/docs).
+The OpenAPI document is also available at `/docs-json`.
+
+`User` has a complete documented contract. Group, Mentor, Project,
+Repository, Student, Teacher and Ticket are visible as scaffolds: their routes
+and empty DTOs are documented, but their domain contracts are still pending.
+
 ## Run tests
 
 ```bash

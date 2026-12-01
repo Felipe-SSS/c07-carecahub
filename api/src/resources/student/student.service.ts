@@ -1,26 +1,63 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { and, eq, isNull } from 'drizzle-orm';
+import { students } from '../../drizzle/schema/entities/student.js';
+import { users } from '../../drizzle/schema/entities/user.js';
+import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
+import { isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
+import { StudentEntity } from './entities/student.entity.js';
+
+const studentFields = { id: students.id, registration: students.registration, classroom: students.classroom };
 
 @Injectable()
 export class StudentService {
-  create(createStudentDto: CreateStudentDto) {
-    return 'This action adds a new student';
+  constructor(private readonly drizzleService: DrizzleService) {}
+
+  async create(dto: CreateStudentDto): Promise<StudentEntity> {
+    await this.assertActiveUser(dto.id);
+    try {
+      await this.drizzleService.db.insert(students).values(dto).$returningId();
+    } catch (error) {
+      this.throwConflict(error);
+    }
+    return this.findOne(dto.id);
   }
 
-  findAll() {
-    return `This action returns all students where deletedAt is null`;
+  async findAll(): Promise<StudentEntity[]> {
+    const result = await this.drizzleService.db.select(studentFields).from(students);
+    return result.map((student) => new StudentEntity(student));
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} student`;
+  async findOne(id: number): Promise<StudentEntity> {
+    const [student] = await this.drizzleService.db.select(studentFields).from(students).where(eq(students.id, id));
+    if (!student) throw new NotFoundException(`Student with id ${id} was not found`);
+    return new StudentEntity(student);
   }
 
-  update(id: number, updateStudentDto: UpdateStudentDto) {
-    return `This action updates a #${id} student`;
+  async update(id: number, dto: UpdateStudentDto): Promise<StudentEntity> {
+    await this.findOne(id);
+    try {
+      await this.drizzleService.db.update(students).set(dto).where(eq(students.id, id));
+    } catch (error) {
+      this.throwConflict(error);
+    }
+    return this.findOne(id);
   }
 
-  delete(id: number) {
-    return `This action soft deletes a #${id} student`;
+  async delete(id: number): Promise<void> {
+    await this.findOne(id);
+    await this.drizzleService.db.delete(students).where(eq(students.id, id));
+  }
+
+  private async assertActiveUser(id: number): Promise<void> {
+    const [user] = await this.drizzleService.db.select({ id: users.id }).from(users)
+      .where(and(eq(users.id, id), isNull(users.deletedAt)));
+    if (!user) throw new NotFoundException(`Active user with id ${id} was not found`);
+  }
+
+  private throwConflict(error: unknown): never {
+    if (isUniqueViolation(error)) throw new ConflictException('Student registration is already in use');
+    throw error;
   }
 }

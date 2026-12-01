@@ -8,7 +8,7 @@ import {
   IsString,
   Max,
 } from 'class-validator';
-import { TransformInt } from '@/infra/number.transformer.js';
+import { TransformInt } from '../../infra/number.transformer.js';
 
 export const ORDER_TYPES = ['asc', 'desc'] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];

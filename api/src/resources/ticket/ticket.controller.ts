@@ -9,6 +9,7 @@ import {
   HttpCode,
   HttpStatus,
   ParseIntPipe,
+  Query,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
 } from '@nestjs/swagger';
 import { TicketService } from './ticket.service.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
+import { FindTicketDto } from './dto/find-ticket.dto.js';
 import { UpdateTicketDto } from './dto/update-ticket.dto.js';
 import { TicketEntity } from './entities/ticket.entity.js';
 
@@ -50,10 +52,10 @@ export class TicketController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista tickets ativos' })
+  @ApiOperation({ summary: 'Lista tickets ativos; use projectId para filtrar pelo projeto' })
   @ApiOkResponse({ type: TicketEntity, isArray: true })
-  findAll() {
-    return this.ticketService.findAll();
+  findAll(@Query() query: FindTicketDto) {
+    return this.ticketService.findAll(query);
   }
 
   @Get(':id')

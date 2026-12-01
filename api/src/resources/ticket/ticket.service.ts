@@ -13,6 +13,7 @@ import {
 import { isForeignKeyViolation } from '../../utils/query-violations.js';
 import { assertActiveProject } from '../project/active-project.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
+import { FindTicketDto } from './dto/find-ticket.dto.js';
 import { UpdateTicketDto } from './dto/update-ticket.dto.js';
 import { TicketEntity } from './entities/ticket.entity.js';
 
@@ -40,11 +41,11 @@ export class TicketService {
     return this.findOne(id);
   }
 
-  async findAll(): Promise<TicketEntity[]> {
+  async findAll({ projectId }: FindTicketDto = {}): Promise<TicketEntity[]> {
     const result = await this.drizzleService.db
       .select(ticketFields)
       .from(tickets)
-      .where(isNull(tickets.deletedAt));
+      .where(and(isNull(tickets.deletedAt), projectId === undefined ? undefined : eq(tickets.projectId, projectId)));
     return result.map((ticket) => new TicketEntity(ticket));
   }
 

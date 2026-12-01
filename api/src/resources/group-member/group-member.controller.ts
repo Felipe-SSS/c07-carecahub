@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateGroupMemberDto } from './dto/create-group-member.dto.js';
+import { FindGroupMemberDto } from './dto/find-group-member.dto.js';
 import { UpdateGroupMemberDto } from './dto/update-group-member.dto.js';
 import { GroupMemberEntity } from './entities/group-member.entity.js';
 import { GroupMemberService } from './group-member.service.js';
@@ -53,10 +55,10 @@ export class GroupMemberController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista vínculos de estudantes em grupos ativos' })
+  @ApiOperation({ summary: 'Lista vínculos de estudantes em grupos ativos; use groupId para filtrar pelo grupo' })
   @ApiOkResponse({ type: GroupMemberEntity, isArray: true })
-  findAll() {
-    return this.groupMemberService.findAll();
+  findAll(@Query() query: FindGroupMemberDto) {
+    return this.groupMemberService.findAll(query);
   }
 
   @Get(':groupId/:studentId')

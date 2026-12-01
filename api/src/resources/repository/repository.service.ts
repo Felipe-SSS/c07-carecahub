@@ -4,6 +4,7 @@ import { repositories } from '../../drizzle/schema/entities/repository.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
 import { assertActiveProject } from '../project/active-project.js';
 import { CreateRepositoryDto } from './dto/create-repository.dto.js';
+import { FindRepositoryDto } from './dto/find-repository.dto.js';
 import { UpdateRepositoryDto } from './dto/update-repository.dto.js';
 import { RepositoryEntity } from './entities/repository.entity.js';
 
@@ -33,11 +34,11 @@ export class RepositoryService {
     return this.findOne(id);
   }
 
-  async findAll(): Promise<RepositoryEntity[]> {
+  async findAll({ projectId }: FindRepositoryDto = {}): Promise<RepositoryEntity[]> {
     const result = await this.drizzleService.db
       .select(repositoryFields)
       .from(repositories)
-      .where(isNull(repositories.deletedAt));
+      .where(and(isNull(repositories.deletedAt), projectId === undefined ? undefined : eq(repositories.projectId, projectId)));
 
     return result.map((repository) => new RepositoryEntity(repository));
   }

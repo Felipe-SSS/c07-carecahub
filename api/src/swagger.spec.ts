@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from './app.module.js';
-import { createSwaggerDocument } from './swagger.js';
+import { setupSwagger } from './swagger.js';
 
 const crudResources = [
   ['group', 'Group', '{id}'],
@@ -24,8 +24,8 @@ describe('OpenAPI document', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication();
+    document = setupSwagger(app);
     await app.init();
-    document = createSwaggerDocument(app);
   });
 
   afterAll(async () => {
@@ -35,6 +35,12 @@ describe('OpenAPI document', () => {
   it('identifies the CarecaHub API as an OpenAPI document', () => {
     expect(document.openapi).toMatch(/^3\./);
     expect(document.info).toMatchObject({ title: 'CarecaHub API', version: '1.0' });
+  });
+
+  it('registers the Swagger UI before the API starts', () => {
+    expect(app.getHttpAdapter().getInstance()).toBeDefined();
+    expect(document.paths['/user']).toHaveProperty('get');
+    expect(document.paths['/queries/one-to-one/student-profiles']).toHaveProperty('get');
   });
 
   it('documents health and every current CRUD route', () => {
@@ -146,6 +152,26 @@ describe('OpenAPI document', () => {
       }
 
       expect(detail?.delete?.responses?.['204']).toBeDefined();
+    }
+  });
+
+  it('exposes an attribute filter in Swagger for every collection route', () => {
+    const expectedFilters = {
+      group: 'friendlyId',
+      'group-member': 'groupId',
+      mentor: 'registration',
+      project: 'name',
+      repository: 'projectId',
+      student: 'registration',
+      teacher: 'consultationHours',
+      ticket: 'projectId',
+      user: 'name',
+    } as const;
+
+    for (const [resource, parameter] of Object.entries(expectedFilters)) {
+      expect(document.paths[`/${resource}`]?.get?.parameters).toEqual(
+        expect.arrayContaining([expect.objectContaining({ in: 'query', name: parameter })]),
+      );
     }
   });
 

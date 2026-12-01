@@ -5,6 +5,7 @@ import { users } from '../../drizzle/schema/entities/user.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
+import { FindStudentDto } from './dto/find-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
 import { StudentEntity } from './entities/student.entity.js';
 
@@ -24,8 +25,9 @@ export class StudentService {
     return this.findOne(dto.id);
   }
 
-  async findAll(): Promise<StudentEntity[]> {
-    const result = await this.drizzleService.db.select(studentFields).from(students);
+  async findAll({ registration }: FindStudentDto = {}): Promise<StudentEntity[]> {
+    const result = await this.drizzleService.db.select(studentFields).from(students)
+      .where(registration === undefined ? undefined : eq(students.registration, registration));
     return result.map((student) => new StudentEntity(student));
   }
 

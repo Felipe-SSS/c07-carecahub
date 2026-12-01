@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { StudentService } from './student.service.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
 import { StudentEntity } from './entities/student.entity.js';
+import { FindStudentDto } from './dto/find-student.dto.js';
 
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
 @ApiTags('Student')
@@ -22,10 +23,10 @@ export class StudentController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista estudantes' })
+  @ApiOperation({ summary: 'Lista estudantes; use registration para filtrar pela matrícula' })
   @ApiOkResponse({ type: StudentEntity, isArray: true })
-  findAll() {
-    return this.studentService.findAll();
+  findAll(@Query() query: FindStudentDto) {
+    return this.studentService.findAll(query);
   }
 
   @Get(':id')

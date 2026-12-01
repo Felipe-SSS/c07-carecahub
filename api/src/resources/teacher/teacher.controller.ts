@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TeacherService } from './teacher.service.js';
 import { CreateTeacherDto } from './dto/create-teacher.dto.js';
 import { UpdateTeacherDto } from './dto/update-teacher.dto.js';
 import { TeacherEntity } from './entities/teacher.entity.js';
+import { FindTeacherDto } from './dto/find-teacher.dto.js';
 
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
 @ApiTags('Teacher')
@@ -22,10 +23,10 @@ export class TeacherController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista professores' })
+  @ApiOperation({ summary: 'Lista professores; use consultationHours para filtrar pelo horário' })
   @ApiOkResponse({ type: TeacherEntity, isArray: true })
-  findAll() {
-    return this.teacherService.findAll();
+  findAll(@Query() query: FindTeacherDto) {
+    return this.teacherService.findAll(query);
   }
 
   @Get(':id')

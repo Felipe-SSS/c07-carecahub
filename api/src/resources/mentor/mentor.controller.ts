@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { MentorService } from './mentor.service.js';
 import { CreateMentorDto } from './dto/create-mentor.dto.js';
 import { UpdateMentorDto } from './dto/update-mentor.dto.js';
 import { MentorEntity } from './entities/mentor.entity.js';
+import { FindMentorDto } from './dto/find-mentor.dto.js';
 
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
 @ApiTags('Mentor')
@@ -22,10 +23,10 @@ export class MentorController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista mentores' })
+  @ApiOperation({ summary: 'Lista mentores; use registration para filtrar pela matrícula' })
   @ApiOkResponse({ type: MentorEntity, isArray: true })
-  findAll() {
-    return this.mentorService.findAll();
+  findAll(@Query() query: FindMentorDto) {
+    return this.mentorService.findAll(query);
   }
 
   @Get(':id')

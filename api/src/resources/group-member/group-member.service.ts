@@ -15,6 +15,7 @@ import {
 } from '../../providers/drizzle/drizzle.service.js';
 import { isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateGroupMemberDto } from './dto/create-group-member.dto.js';
+import { FindGroupMemberDto } from './dto/find-group-member.dto.js';
 import { UpdateGroupMemberDto } from './dto/update-group-member.dto.js';
 import { GroupMemberEntity } from './entities/group-member.entity.js';
 
@@ -56,12 +57,12 @@ export class GroupMemberService {
     }
   }
 
-  async findAll(): Promise<GroupMemberEntity[]> {
+  async findAll({ groupId }: FindGroupMemberDto = {}): Promise<GroupMemberEntity[]> {
     const members = await this.drizzleService.db
       .select(memberFields)
       .from(groupMembers)
       .innerJoin(groups, eq(groups.id, groupMembers.groupId))
-      .where(isNull(groups.deletedAt))
+      .where(and(isNull(groups.deletedAt), groupId === undefined ? undefined : eq(groupMembers.groupId, groupId)))
       .orderBy(groupMembers.groupId, groupMembers.studentId);
 
     return members.map((member) => new GroupMemberEntity(member));

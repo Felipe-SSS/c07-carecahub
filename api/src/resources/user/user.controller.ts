@@ -19,6 +19,7 @@ import {
   Body,
   Patch,
   Param,
+  Query,
   Delete,
   UsePipes,
   ValidationPipe,
@@ -27,6 +28,7 @@ import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { UserEntity } from './entities/user.entity.js';
+import { FindUserDto } from './dto/find-user.dto.js';
 
 const userValidationPipe = new ValidationPipe({
   transform: true,
@@ -50,10 +52,10 @@ export class UserController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista usuários ativos' })
+  @ApiOperation({ summary: 'Lista usuários ativos; use name para filtrar pelo nome' })
   @ApiOkResponse({ type: UserEntity, isArray: true, description: 'Usuários ativos' })
-  findAll() {
-    return this.userService.findAll();
+  findAll(@Query() query: FindUserDto) {
+    return this.userService.findAll(query);
   }
 
   @Get(':id')

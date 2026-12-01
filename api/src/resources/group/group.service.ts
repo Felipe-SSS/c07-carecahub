@@ -3,12 +3,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, eq, getTableColumns, isNull } from 'drizzle-orm';
+import { and, eq, getTableColumns, isNull, like } from 'drizzle-orm';
 import { groups } from '../../drizzle/schema/entities/group.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
 import { isUniqueViolation } from '../../utils/query-violations.js';
 import { assertActiveProject } from '../project/active-project.js';
 import { CreateGroupDto } from './dto/create-group.dto.js';
+import { FindGroupDto } from './dto/find-group.dto.js';
 import { UpdateGroupDto } from './dto/update-group.dto.js';
 import { GroupEntity } from './entities/group.entity.js';
 
@@ -56,11 +57,11 @@ export class GroupService {
     }
   }
 
-  async findAll(): Promise<GroupEntity[]> {
+  async findAll({ friendlyId }: FindGroupDto = {}): Promise<GroupEntity[]> {
     const result = await this.drizzleService.db
       .select(groupFields)
       .from(groups)
-      .where(isNull(groups.deletedAt));
+      .where(and(isNull(groups.deletedAt), friendlyId ? like(groups.friendlyId, `%${friendlyId}%`) : undefined));
 
     return result.map((group) => new GroupEntity(group));
   }

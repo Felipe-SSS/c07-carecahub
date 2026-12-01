@@ -1,142 +1,187 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# CarecaHub API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST do CarecaHub, responsável por centralizar o cadastro e o
+acompanhamento de projetos acadêmicos. Ela permite administrar usuários e seus
+papéis, grupos, projetos, repositórios, tickets e os vínculos entre estudantes
+e grupos.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+O projeto usa NestJS, TypeScript, Drizzle ORM e MySQL. Consulte o
+[README principal](../README.md) para conhecer o domínio e o
+[guia do banco de dados](../mysql/README.md) para preparar a base.
 
-## Description
+## Tecnologias
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Node.js 24
+- TypeScript e NestJS
+- MySQL 8
+- Drizzle ORM e drizzle-kit
+- Vitest
+- Swagger / OpenAPI
 
-## Project setup
+## Pré-requisitos
 
-Tested with Node.js 24.15, Yarn 1 and MySQL 8. Copy `.env.example` to `.env`
-and set `DATABASE_URL` to the connection for your `carecahub` database.
+- Node.js 24 ou compatível
+- Yarn 1.22
+- Uma instância MySQL 8 acessível
+
+## Configuração
+
+Na pasta `api`, instale as dependências e crie o arquivo de ambiente:
 
 ```bash
 yarn install --frozen-lockfile
+cp .env.example .env
 ```
 
-For an empty database, create the `carecahub` schema in MySQL and run
-`yarn db:migrate` from this `api` directory to create the tables. If the tables
-already exist from the scripts in `mysql/`, set `DATABASE_URL` to that database
-and start the API directly. To populate a fresh schema for the demonstration,
-run the [sample data import](../mysql/README.md#carga-completa-recomendada).
+Defina a conexão com o banco em `.env`:
 
-## Compile and run the project
+```env
+DATABASE_URL="mysql://usuario:senha@localhost:3306/carecahub"
+PORT=3000
+```
+
+`PORT` é opcional; quando omitida, a API inicia na porta `3000`.
+
+## Banco de dados
+
+Há dois fluxos possíveis. Escolha apenas um deles para criar uma base nova.
+
+### Scripts MySQL do projeto
+
+É o fluxo recomendado para executar o schema, as procedures, triggers, views e
+dados de demonstração previstos pela atividade. Siga a ordem descrita no
+[guia MySQL](../mysql/README.md), execute os scripts e então inicie a API com
+uma `DATABASE_URL` apontando para a mesma base.
+
+### Migrations do Drizzle
+
+Para criar apenas as tabelas a partir das migrations da API, execute:
 
 ```bash
-# development
-$ yarn start
-
-# watch mode
-$ yarn start:dev
-
-# production mode
-$ yarn start:prod
+yarn db:migrate
 ```
 
-## API documentation
+Para gerar uma nova migration depois de alterar o schema Drizzle:
 
-With the API running, access Swagger UI at [http://localhost:3000/docs](http://localhost:3000/docs).
-The OpenAPI document is also available at `/docs-json`.
+```bash
+yarn db:generate
+```
 
-The Swagger UI supports creating, listing, reading, updating and removing records
-for all nine resources. The `GroupMember` routes identify a record by both group
-and student IDs.
+Não execute migrations e o script de criação do MySQL sobre a mesma base vazia:
+ambos criam as tabelas do projeto.
 
-The three `Queries` tags contain the SQL JOIN endpoints:
+## Executando a API
 
-| Relationship | Swagger paths |
+```bash
+# desenvolvimento com recarregamento
+yarn start:dev
+
+# execução normal
+yarn start
+
+# build e execução de produção
+yarn build
+yarn start:prod
+```
+
+Com a API em execução, a verificação de disponibilidade está em
+[http://localhost:3000/](http://localhost:3000/).
+
+## Documentação e menu interativo
+
+O Swagger UI é o menu interativo da API:
+
+- Interface: [http://localhost:3000/docs](http://localhost:3000/docs)
+- Documento OpenAPI: [http://localhost:3000/docs-json](http://localhost:3000/docs-json)
+
+Abra uma operação, selecione `Try it out`, preencha os parâmetros e use
+`Execute` para realizar requisições diretamente pela interface.
+
+As coleções têm listagem geral e busca por filtro. Os filtros disponíveis são:
+
+| Recurso | Rota de listagem | Filtro |
+| --- | --- | --- |
+| Usuários | `GET /user` | `name` |
+| Mentores | `GET /mentor` | `registration` |
+| Estudantes | `GET /student` | `registration` |
+| Professores | `GET /teacher` | `consultationHours` |
+| Projetos | `GET /project` | `name` |
+| Grupos | `GET /group` | `friendlyId` |
+| Repositórios | `GET /repository` | `projectId` |
+| Tickets | `GET /ticket` | `projectId` |
+| Membros de grupo | `GET /group-member` | `groupId` |
+
+Exemplos: `GET /user?name=Ada` e `GET /ticket?projectId=1`.
+
+## Recursos da API
+
+Todos os recursos abaixo possuem criação, listagem, busca individual,
+atualização e remoção filtrada por identificador. A remoção de usuários,
+projetos, grupos, repositórios e tickets é lógica; especializações e vínculos
+são removidos conforme as regras de relacionamento.
+
+| Tag Swagger | Responsabilidade |
+| --- | --- |
+| `User` | Dados de acesso e perfil; senhas são criptografadas e nunca retornam pela API. |
+| `Student`, `Teacher`, `Mentor` | Especializações de usuário. |
+| `Project` | Informações do projeto acadêmico. |
+| `Group` | Grupo e seu eventual projeto associado. |
+| `GroupMember` | Relação N:N entre grupos e estudantes, incluindo liderança. |
+| `Repository` | Repositório associado a um projeto. |
+| `Ticket` | Tarefa de um projeto, com criador e responsável opcional. |
+
+### Consultas de relacionamentos
+
+A tag `Queries` no Swagger expõe consultas com JOIN que demonstram os três
+tipos de relacionamento:
+
+| Relacionamento | Endpoints |
 | --- | --- |
 | 1:1 | `/queries/one-to-one/student-profiles`, `/queries/one-to-one/mentor-profiles`, `/queries/one-to-one/group-projects` |
 | 1:N | `/queries/one-to-many/project-repositories`, `/queries/one-to-many/project-tickets`, `/queries/one-to-many/assignee-workloads` |
 | N:N | `/queries/many-to-many/group-rosters`, `/queries/many-to-many/student-memberships`, `/queries/many-to-many/student-teammates` |
 
-## Run tests
+## Estrutura do código
 
-```bash
-# unit tests
-$ yarn test
-
-# e2e tests
-$ yarn test:e2e
-
-# test coverage
-$ yarn test:cov
+```text
+src/
+├── drizzle/       # Schema, entidades e migrations do Drizzle
+├── providers/     # Integrações de infraestrutura, incluindo MySQL/Drizzle
+├── resources/     # Módulos HTTP organizados por recurso de domínio
+├── infra/         # Transformações e detalhes de infraestrutura
+└── utils/         # Utilitários compartilhados, validações e DTOs base
 ```
 
-## Deployment
+Cada resource reúne controller, service, module, DTOs, entidade de resposta e
+testes. As tabelas e relações utilizadas pela API estão definidas em
+`src/drizzle/schema/entities`.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Testes e qualidade
 
 ```bash
-$ yarn global add @nestjs/mau
-$ mau deploy
+# todos os testes unitários
+yarn test
+
+# testes em modo observação
+yarn test:watch
+
+# cobertura
+yarn test:cov
+
+# testes de integração/e2e
+yarn test:e2e
+
+# verificação estática
+yarn lint
+
+# compilação TypeScript/Nest
+yarn build
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Convenções importantes
 
-## Observability
-
-Set both `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` to enable NestJS Observe.
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- Use Yarn para instalar dependências e executar scripts.
+- A API exige `DATABASE_URL`; confira `.env` caso a aplicação informe que ela
+  não foi definida.
+- Os DTOs validam as entradas e o Swagger reflete os campos aceitos.
+- Respostas de `User` não incluem a senha, mesmo após criação ou atualização.

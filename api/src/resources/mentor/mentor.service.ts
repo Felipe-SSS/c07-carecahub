@@ -5,6 +5,7 @@ import { users } from '../../drizzle/schema/entities/user.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
 import { isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateMentorDto } from './dto/create-mentor.dto.js';
+import { FindMentorDto } from './dto/find-mentor.dto.js';
 import { UpdateMentorDto } from './dto/update-mentor.dto.js';
 import { MentorEntity } from './entities/mentor.entity.js';
 
@@ -24,8 +25,9 @@ export class MentorService {
     return this.findOne(dto.id);
   }
 
-  async findAll(): Promise<MentorEntity[]> {
-    const result = await this.drizzleService.db.select(mentorFields).from(mentors);
+  async findAll({ registration }: FindMentorDto = {}): Promise<MentorEntity[]> {
+    const result = await this.drizzleService.db.select(mentorFields).from(mentors)
+      .where(registration === undefined ? undefined : eq(mentors.registration, registration));
     return result.map((mentor) => new MentorEntity(mentor));
   }
 

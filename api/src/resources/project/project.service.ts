@@ -1,8 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { and, eq, getTableColumns, isNull } from 'drizzle-orm';
+import { and, eq, getTableColumns, isNull, like } from 'drizzle-orm';
 import { projects } from '../../drizzle/schema/entities/project.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
+import { FindProjectDto } from './dto/find-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { ProjectEntity } from './entities/project.entity.js';
 
@@ -26,11 +27,11 @@ export class ProjectService {
     return this.findOne(id);
   }
 
-  async findAll(): Promise<ProjectEntity[]> {
+  async findAll({ name }: FindProjectDto = {}): Promise<ProjectEntity[]> {
     const result = await this.drizzleService.db
       .select(projectFields)
       .from(projects)
-      .where(isNull(projects.deletedAt));
+      .where(and(isNull(projects.deletedAt), name ? like(projects.name, `%${name}%`) : undefined));
 
     return result.map((project) => new ProjectEntity(project));
   }

@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -25,6 +26,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateGroupDto } from './dto/create-group.dto.js';
+import { FindGroupDto } from './dto/find-group.dto.js';
 import { UpdateGroupDto } from './dto/update-group.dto.js';
 import { GroupEntity } from './entities/group.entity.js';
 import { GroupService } from './group.service.js';
@@ -53,10 +55,10 @@ export class GroupController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista grupos ativos' })
+  @ApiOperation({ summary: 'Lista grupos ativos; use friendlyId para filtrar o grupo' })
   @ApiOkResponse({ type: GroupEntity, isArray: true })
-  findAll() {
-    return this.groupService.findAll();
+  findAll(@Query() query: FindGroupDto) {
+    return this.groupService.findAll(query);
   }
 
   @Get(':id')

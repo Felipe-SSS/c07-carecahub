@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateRepositoryDto } from './dto/create-repository.dto.js';
+import { FindRepositoryDto } from './dto/find-repository.dto.js';
 import { UpdateRepositoryDto } from './dto/update-repository.dto.js';
 import { RepositoryEntity } from './entities/repository.entity.js';
 import { RepositoryService } from './repository.service.js';
@@ -51,10 +53,10 @@ export class RepositoryController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista repositórios ativos' })
+  @ApiOperation({ summary: 'Lista repositórios ativos; use projectId para filtrar pelo projeto' })
   @ApiOkResponse({ type: RepositoryEntity, isArray: true })
-  findAll() {
-    return this.repositoryService.findAll();
+  findAll(@Query() query: FindRepositoryDto) {
+    return this.repositoryService.findAll(query);
   }
 
   @Get(':id')

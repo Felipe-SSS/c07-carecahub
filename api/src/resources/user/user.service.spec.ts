@@ -192,6 +192,14 @@ describe('UserService', () => {
     expect(renderedSql(whereConditions[0])).toContain('`User`.`deleted_at` is null');
   });
 
+  it('filters the active-user list by a name fragment', async () => {
+    const user = await userFixture();
+    const { service, whereConditions } = createServiceFake({ selectResults: [[user]] });
+
+    await expect(service.findAll({ name: 'Ada' })).resolves.toHaveLength(1);
+    expect(renderedSql(whereConditions[0])).toContain('`User`.`name` like ?');
+  });
+
   it('treats an absent or soft-deleted user as not found', async () => {
     const { service, whereConditions } = createServiceFake({ selectResults: [[]] });
 

@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateProjectDto } from './dto/create-project.dto.js';
+import { FindProjectDto } from './dto/find-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { ProjectEntity } from './entities/project.entity.js';
 import { ProjectService } from './project.service.js';
@@ -50,10 +52,10 @@ export class ProjectController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lista projetos ativos' })
+  @ApiOperation({ summary: 'Lista projetos ativos; use name para filtrar pelo nome' })
   @ApiOkResponse({ type: ProjectEntity, isArray: true })
-  findAll() {
-    return this.projectService.findAll();
+  findAll(@Query() query: FindProjectDto) {
+    return this.projectService.findAll(query);
   }
 
   @Get(':id')

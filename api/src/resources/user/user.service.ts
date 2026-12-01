@@ -4,12 +4,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { NewUser, User } from '@db';
-import { and, eq, isNull, ne } from 'drizzle-orm';
+import { and, eq, isNull, like, ne } from 'drizzle-orm';
 import { users } from '../../drizzle/schema/entities/user.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
 import { hashPassword } from '../../utils/password.js';
 import { isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { FindUserDto } from './dto/find-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { UserEntity } from './entities/user.entity.js';
 
@@ -53,11 +54,11 @@ export class UserService {
     }
   }
 
-  async findAll(): Promise<UserEntity[]> {
+  async findAll({ name }: FindUserDto = {}): Promise<UserEntity[]> {
     const activeUsers = await this.drizzleService.db
       .select(publicUserFields)
       .from(users)
-      .where(isNull(users.deletedAt));
+      .where(and(isNull(users.deletedAt), name ? like(users.name, `%${name}%`) : undefined));
 
     return activeUsers.map((user) => new UserEntity(user));
   }

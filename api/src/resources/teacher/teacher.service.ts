@@ -5,6 +5,7 @@ import { users } from '../../drizzle/schema/entities/user.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
 import { isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateTeacherDto } from './dto/create-teacher.dto.js';
+import { FindTeacherDto } from './dto/find-teacher.dto.js';
 import { UpdateTeacherDto } from './dto/update-teacher.dto.js';
 import { TeacherEntity } from './entities/teacher.entity.js';
 
@@ -24,8 +25,9 @@ export class TeacherService {
     return this.findOne(dto.id);
   }
 
-  async findAll(): Promise<TeacherEntity[]> {
-    const result = await this.drizzleService.db.select(teacherFields).from(teachers);
+  async findAll({ consultationHours }: FindTeacherDto = {}): Promise<TeacherEntity[]> {
+    const result = await this.drizzleService.db.select(teacherFields).from(teachers)
+      .where(consultationHours === undefined ? undefined : eq(teachers.consultationHours, consultationHours));
     return result.map((teacher) => new TeacherEntity(teacher));
   }
 

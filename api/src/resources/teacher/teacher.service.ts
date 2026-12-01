@@ -36,7 +36,8 @@ export class TeacherService {
   }
 
   async update(id: number, dto: UpdateTeacherDto): Promise<TeacherEntity> {
-    await this.findOne(id);
+    const current = await this.findOne(id);
+    if (Object.values(dto).every((value) => value === undefined)) return current;
     try {
       await this.drizzleService.db.update(teachers).set(dto).where(eq(teachers.id, id));
     } catch (error) {

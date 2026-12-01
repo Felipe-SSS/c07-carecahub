@@ -5,14 +5,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from './app.module.js';
 import { createSwaggerDocument } from './swagger.js';
 
-const scaffoldResources = [
-  ['group', 'Group'],
-  ['mentor', 'Mentor'],
-  ['project', 'Project'],
-  ['repository', 'Repository'],
-  ['student', 'Student'],
-  ['teacher', 'Teacher'],
-  ['ticket', 'Ticket'],
+const crudResources = [
+  ['group', 'Group', '{id}'],
+  ['group-member', 'GroupMember', '{groupId}/{studentId}'],
+  ['mentor', 'Mentor', '{id}'],
+  ['project', 'Project', '{id}'],
+  ['repository', 'Repository', '{id}'],
+  ['student', 'Student', '{id}'],
+  ['teacher', 'Teacher', '{id}'],
+  ['ticket', 'Ticket', '{id}'],
+  ['user', 'User', '{id}'],
 ] as const;
 
 describe('OpenAPI document', () => {
@@ -38,11 +40,11 @@ describe('OpenAPI document', () => {
   it('documents health and every current CRUD route', () => {
     expect(document.paths).toHaveProperty('/');
 
-    for (const [resource] of [...scaffoldResources, ['user', 'User'] as const]) {
+    for (const [resource, , key] of crudResources) {
       expect(document.paths[`/${resource}`]).toEqual(
         expect.objectContaining({ get: expect.any(Object), post: expect.any(Object) }),
       );
-      expect(document.paths[`/${resource}/{id}`]).toEqual(
+      expect(document.paths[`/${resource}/${key}`]).toEqual(
         expect.objectContaining({
           get: expect.any(Object),
           patch: expect.any(Object),
@@ -68,9 +70,9 @@ describe('OpenAPI document', () => {
 
     expect(healthOperation?.tags).toContain('Health');
 
-    for (const [resource, tag] of [...scaffoldResources, ['user', 'User'] as const]) {
+    for (const [resource, tag, key] of crudResources) {
       const collectionOperations = document.paths[`/${resource}`];
-      const detailOperations = document.paths[`/${resource}/{id}`];
+      const detailOperations = document.paths[`/${resource}/${key}`];
 
       for (const operation of [
         collectionOperations?.get,
@@ -123,51 +125,40 @@ describe('OpenAPI document', () => {
     expect(schema.required ?? []).not.toEqual(expect.arrayContaining(['name', 'email', 'password', 'github']));
   });
 
-  it('includes named empty request schemas for each scaffold DTO', () => {
-    for (const [, resource] of scaffoldResources) {
-      for (const operation of ['Create', 'Update']) {
-        const schema = document.components?.schemas?.[`${operation}${resource}Dto`] as {
-          properties?: Record<string, unknown>;
-        };
+  it('documents concrete request and response schemas for CRUD writes', () => {
+    for (const [resource, name, key] of crudResources) {
+      const detail = document.paths[`/${resource}/${key}`];
+      const writes = [
+        ['Create', '201', document.paths[`/${resource}`]?.post],
+        ['Update', '200', detail?.patch],
+      ] as const;
 
-        expect(schema.properties ?? {}).toEqual({});
+      for (const [action, status, operation] of writes) {
+        const schemaName = `${action}${name}Dto`;
+        expect(operation?.requestBody).toMatchObject({
+          content: { 'application/json': { schema: { $ref: `#/components/schemas/${schemaName}` } } },
+        });
+        const schema = document.components?.schemas?.[schemaName] as { properties?: object };
+        expect(Object.keys(schema.properties ?? {}).length).toBeGreaterThan(0);
+        expect(operation?.responses?.[status]).toMatchObject({
+          content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}Entity` } } },
+        });
       }
+
+      expect(detail?.delete?.responses?.['204']).toBeDefined();
     }
   });
 
-  it('marks scaffold operations and maps their concrete empty DTOs', () => {
-    for (const [resource, name] of scaffoldResources) {
-      const create = document.paths[`/${resource}`]?.post;
-      const update = document.paths[`/${resource}/{id}`]?.patch;
-
-      expect(create?.summary).toContain('scaffold');
-      expect(update?.summary).toContain('scaffold');
-      expect(create?.requestBody).toEqual(
-        expect.objectContaining({
-          content: expect.objectContaining({
-            'application/json': expect.objectContaining({
-              schema: { $ref: `#/components/schemas/Create${name}Dto` },
-            }),
-          }),
-        }),
-      );
-      expect(update?.requestBody).toEqual(
-        expect.objectContaining({
-          content: expect.objectContaining({
-            'application/json': expect.objectContaining({
-              schema: { $ref: `#/components/schemas/Update${name}Dto` },
-            }),
-          }),
-        }),
-      );
-      expect(create?.responses['201']?.description).toContain('scaffold');
-      expect(update?.responses['200']?.description).toContain('scaffold');
-      expect(create?.responses['201']?.content?.['text/html']?.schema).toMatchObject({
-        type: 'string',
-      });
-      expect(update?.responses['200']?.content?.['text/html']?.schema).toMatchObject({
-        type: 'string',
-      });
+  it('documents three SQL join queries for each relationship type', () => {
+    for (const [type, tag] of [['one-to-one', '1:1'], ['one-to-many', '1:N'], ['many-to-many', 'N:N']]) {
+      const queries = Object.entries(document.paths).filter(([path]) => path.startsWith(`/queries/${type}/`));
+      expect(queries).toHaveLength(3);
+      for (const [, operations] of queries) {
+        expect(operations.get?.tags).toContain(`Queries - ${tag}`);
+        expect(operations.get?.responses?.['200']).toMatchObject({
+          content: { 'application/json': { schema: { type: 'array' } } },
+        });
+      }
     }
   });
 });

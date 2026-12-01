@@ -1,59 +1,96 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
-import { RepositoryService } from './repository.service.js';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateRepositoryDto } from './dto/create-repository.dto.js';
 import { UpdateRepositoryDto } from './dto/update-repository.dto.js';
-import {
-  ApiScaffoldController,
-  ApiScaffoldCreate,
-  ApiScaffoldDelete,
-  ApiScaffoldFindAll,
-  ApiScaffoldFindOne,
-  ApiScaffoldUpdate,
-} from '../../utils/swagger/scaffold.decorators.js';
+import { RepositoryEntity } from './entities/repository.entity.js';
+import { RepositoryService } from './repository.service.js';
 
-@ApiScaffoldController('Repository', CreateRepositoryDto, UpdateRepositoryDto)
+@UsePipes(
+  new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  }),
+)
+@ApiTags('Repository')
 @Controller('repository')
 export class RepositoryController {
   constructor(private readonly repositoryService: RepositoryService) {}
 
   @Post()
-  @ApiScaffoldCreate(CreateRepositoryDto)
-  create(@Body() createRepositoryDto: CreateRepositoryDto) {
-    return this.repositoryService.create(createRepositoryDto);
+  @ApiOperation({ summary: 'Cria um repositório' })
+  @ApiBody({ type: CreateRepositoryDto })
+  @ApiCreatedResponse({ type: RepositoryEntity })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos' })
+  @ApiNotFoundResponse({ description: 'Projeto ativo não encontrado' })
+  create(@Body() dto: CreateRepositoryDto) {
+    return this.repositoryService.create(dto);
   }
 
   @Get()
-  @ApiScaffoldFindAll()
+  @ApiOperation({ summary: 'Lista repositórios ativos' })
+  @ApiOkResponse({ type: RepositoryEntity, isArray: true })
   findAll() {
     return this.repositoryService.findAll();
   }
 
   @Get(':id')
-  @ApiScaffoldFindOne()
-  findOne(@Param('id') id: string) {
-    return this.repositoryService.findOne(+id);
+  @ApiOperation({ summary: 'Busca um repositório ativo por identificador' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiOkResponse({ type: RepositoryEntity })
+  @ApiBadRequestResponse({ description: 'Identificador inválido' })
+  @ApiNotFoundResponse()
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.repositoryService.findOne(id);
   }
 
   @Patch(':id')
-  @ApiScaffoldUpdate(UpdateRepositoryDto)
+  @ApiOperation({ summary: 'Atualiza um repositório ativo' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiBody({ type: UpdateRepositoryDto })
+  @ApiOkResponse({ type: RepositoryEntity })
+  @ApiBadRequestResponse({
+    description: 'Dados de entrada ou identificador inválidos',
+  })
+  @ApiNotFoundResponse()
   update(
-    @Param('id') id: string,
-    @Body() updateRepositoryDto: UpdateRepositoryDto,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateRepositoryDto,
   ) {
-    return this.repositoryService.update(+id, updateRepositoryDto);
+    return this.repositoryService.update(id, dto);
   }
 
   @Delete(':id')
-  @ApiScaffoldDelete()
-  delete(@Param('id') id: string) {
-    return this.repositoryService.delete(+id);
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove logicamente um repositório ativo' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ description: 'Identificador inválido' })
+  @ApiNotFoundResponse()
+  delete(@Param('id', ParseIntPipe) id: number) {
+    return this.repositoryService.delete(id);
   }
 }

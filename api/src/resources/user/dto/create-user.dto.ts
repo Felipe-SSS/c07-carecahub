@@ -18,9 +18,9 @@ export class CreateUserDto {
   @MinLength(8)
   password: string;
 
-  @ApiProperty({ example: 'ada', maxLength: 15 })
+  @ApiProperty({ example: 'ada', maxLength: 60 })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(15)
+  @MaxLength(60)
   github: string;
 }

@@ -36,7 +36,8 @@ export class MentorService {
   }
 
   async update(id: number, dto: UpdateMentorDto): Promise<MentorEntity> {
-    await this.findOne(id);
+    const current = await this.findOne(id);
+    if (Object.values(dto).every((value) => value === undefined)) return current;
     try {
       await this.drizzleService.db.update(mentors).set(dto).where(eq(mentors.id, id));
     } catch (error) {

@@ -23,7 +23,7 @@ describe('user DTOs and public entity', () => {
       name: '',
       email: 'not-an-email',
       password: 'short',
-      github: 'g'.repeat(16),
+      github: 'g'.repeat(61),
     });
 
     const errors = await validate(dto);
@@ -46,14 +46,15 @@ describe('user DTOs and public entity', () => {
   });
 
   it('maps a selected user without exposing its password hash', () => {
-    const entity = new UserEntity({
+    const row = {
       id: 7,
       ...validUserInput,
       password: '$2b$10$yRQJjPXXHggjs31E3NQmY.3Rnwi8FM3cS2T5Q6WlH0fJjG6lH9Jle',
       createdAt: new Date('2026-10-23T10:00:00.000Z'),
       updatedAt: new Date('2026-10-23T10:00:00.000Z'),
       deletedAt: null,
-    });
+    };
+    const entity = new UserEntity(row);
 
     expect(entity).toEqual({
       id: 7,

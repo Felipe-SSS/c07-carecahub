@@ -16,7 +16,7 @@ export class CreateTicketDto {
   @Min(1)
   projectId: number;
 
-  @ApiPropertyOptional({ example: 2, nullable: true })
+  @ApiPropertyOptional({ example: 2, nullable: true, type: Number })
   @IsOptional()
   @IsInt()
   @Min(1)
@@ -40,6 +40,7 @@ export class CreateTicketDto {
   @ApiPropertyOptional({
     example: 'Implement JWT authentication endpoints',
     nullable: true,
+    type: String,
   })
   @IsOptional()
   @IsString()

@@ -53,6 +53,7 @@ export class StudentController {
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
+  @ApiConflictResponse({ description: 'O estudante ainda participa de um grupo.' })
   delete(@Param('id', ParseIntPipe) id: number) {
     return this.studentService.delete(id);
   }

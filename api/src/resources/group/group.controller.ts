@@ -1,56 +1,96 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
-import { GroupService } from './group.service.js';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateGroupDto } from './dto/create-group.dto.js';
 import { UpdateGroupDto } from './dto/update-group.dto.js';
-import {
-  ApiScaffoldController,
-  ApiScaffoldCreate,
-  ApiScaffoldDelete,
-  ApiScaffoldFindAll,
-  ApiScaffoldFindOne,
-  ApiScaffoldUpdate,
-} from '../../utils/swagger/scaffold.decorators.js';
+import { GroupEntity } from './entities/group.entity.js';
+import { GroupService } from './group.service.js';
 
-@ApiScaffoldController('Group', CreateGroupDto, UpdateGroupDto)
+@UsePipes(
+  new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  }),
+)
+@ApiTags('Group')
 @Controller('group')
 export class GroupController {
   constructor(private readonly groupService: GroupService) {}
 
   @Post()
-  @ApiScaffoldCreate(CreateGroupDto)
-  create(@Body() createGroupDto: CreateGroupDto) {
-    return this.groupService.create(createGroupDto);
+  @ApiOperation({ summary: 'Cria um grupo' })
+  @ApiBody({ type: CreateGroupDto })
+  @ApiCreatedResponse({ type: GroupEntity })
+  @ApiBadRequestResponse({ description: 'Dados de entrada inválidos' })
+  @ApiNotFoundResponse({ description: 'Projeto ativo não encontrado' })
+  @ApiConflictResponse({ description: 'Projeto já vinculado a um grupo' })
+  create(@Body() dto: CreateGroupDto) {
+    return this.groupService.create(dto);
   }
 
   @Get()
-  @ApiScaffoldFindAll()
+  @ApiOperation({ summary: 'Lista grupos ativos' })
+  @ApiOkResponse({ type: GroupEntity, isArray: true })
   findAll() {
     return this.groupService.findAll();
   }
 
   @Get(':id')
-  @ApiScaffoldFindOne()
-  findOne(@Param('id') id: string) {
-    return this.groupService.findOne(+id);
+  @ApiOperation({ summary: 'Busca um grupo ativo por identificador' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiOkResponse({ type: GroupEntity })
+  @ApiBadRequestResponse({ description: 'Identificador inválido' })
+  @ApiNotFoundResponse()
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.groupService.findOne(id);
   }
 
   @Patch(':id')
-  @ApiScaffoldUpdate(UpdateGroupDto)
-  update(@Param('id') id: string, @Body() updateGroupDto: UpdateGroupDto) {
-    return this.groupService.update(+id, updateGroupDto);
+  @ApiOperation({ summary: 'Atualiza um grupo ativo' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiBody({ type: UpdateGroupDto })
+  @ApiOkResponse({ type: GroupEntity })
+  @ApiBadRequestResponse({
+    description: 'Dados de entrada ou identificador inválidos',
+  })
+  @ApiNotFoundResponse()
+  @ApiConflictResponse({ description: 'Projeto já vinculado a um grupo' })
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateGroupDto) {
+    return this.groupService.update(id, dto);
   }
 
   @Delete(':id')
-  @ApiScaffoldDelete()
-  delete(@Param('id') id: string) {
-    return this.groupService.delete(+id);
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove logicamente um grupo ativo' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ description: 'Identificador inválido' })
+  @ApiNotFoundResponse()
+  delete(@Param('id', ParseIntPipe) id: number) {
+    return this.groupService.delete(id);
   }
 }

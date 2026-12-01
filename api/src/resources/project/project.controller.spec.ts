@@ -1,20 +1,16 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { vi } from 'vitest';
 import { ProjectController } from './project.controller.js';
-import { ProjectService } from './project.service.js';
+import type { ProjectService } from './project.service.js';
 
 describe('ProjectController', () => {
-  let controller: ProjectController;
+  it('delegates a lookup by numeric ID to the service', async () => {
+    const result = { id: 7 };
+    const findOne = vi.fn(async () => result);
+    const controller = new ProjectController({
+      findOne,
+    } as unknown as ProjectService);
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [ProjectController],
-      providers: [ProjectService],
-    }).compile();
-
-    controller = module.get<ProjectController>(ProjectController);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+    await expect(controller.findOne(7)).resolves.toBe(result);
+    expect(findOne).toHaveBeenCalledWith(7);
   });
 });

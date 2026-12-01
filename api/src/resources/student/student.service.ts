@@ -3,7 +3,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { students } from '../../drizzle/schema/entities/student.js';
 import { users } from '../../drizzle/schema/entities/user.js';
 import { DrizzleService } from '../../providers/drizzle/drizzle.service.js';
-import { isUniqueViolation } from '../../utils/query-violations.js';
+import { isForeignKeyViolation, isUniqueViolation } from '../../utils/query-violations.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
 import { StudentEntity } from './entities/student.entity.js';
@@ -36,7 +36,8 @@ export class StudentService {
   }
 
   async update(id: number, dto: UpdateStudentDto): Promise<StudentEntity> {
-    await this.findOne(id);
+    const current = await this.findOne(id);
+    if (Object.values(dto).every((value) => value === undefined)) return current;
     try {
       await this.drizzleService.db.update(students).set(dto).where(eq(students.id, id));
     } catch (error) {
@@ -47,7 +48,14 @@ export class StudentService {
 
   async delete(id: number): Promise<void> {
     await this.findOne(id);
-    await this.drizzleService.db.delete(students).where(eq(students.id, id));
+    try {
+      await this.drizzleService.db.delete(students).where(eq(students.id, id));
+    } catch (error) {
+      if (isForeignKeyViolation(error)) {
+        throw new ConflictException('Remove the group memberships before deleting this student');
+      }
+      throw error;
+    }
   }
 
   private async assertActiveUser(id: number): Promise<void> {

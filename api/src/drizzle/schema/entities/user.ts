@@ -7,7 +7,7 @@ export const users = mysqlTable(
     name: varchar('name', { length: 45 }).notNull(),
     email: varchar('email', { length: 45 }).notNull(),
     password: text('password').notNull(),
-    github: varchar('github', { length: 15 }).notNull(),
+    github: varchar('github', { length: 60 }).notNull(),
     createdAt: datetime('created_at', { mode: 'date' }).notNull(),
     updatedAt: datetime('updated_at', { mode: 'date' }).notNull(),
     deletedAt: datetime('deleted_at', { mode: 'date' }),

@@ -1,11 +1,11 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module.js';
+import { AppModule, isObserveConfigured, ObserveInstrument } from './app.module.js';
 import { setupSwagger } from './swagger.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
+    instrument: isObserveConfigured ? ObserveInstrument : undefined,
   });
   setupSwagger(app);
   await app.listen(process.env.PORT ?? 3000);

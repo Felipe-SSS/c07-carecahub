@@ -9,3 +9,6 @@ export type Group = typeof import('./schema/entities/group.js').groups.$inferSel
 export type NewGroup = typeof import('./schema/entities/group.js').groups.$inferInsert;
 export type Ticket = typeof import('./schema/entities/ticket.js').tickets.$inferSelect;
 export type NewTicket = typeof import('./schema/entities/ticket.js').tickets.$inferInsert;
+export type Mentor = typeof import('./schema/entities/mentor.js').mentors.$inferSelect;
+export type Student = typeof import('./schema/entities/student.js').students.$inferSelect;
+export type Teacher = typeof import('./schema/entities/teacher.js').teachers.$inferSelect;

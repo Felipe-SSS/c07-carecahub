@@ -27,9 +27,18 @@
 
 ## Project setup
 
+Tested with Node.js 24.15, Yarn 1 and MySQL 8. Copy `.env.example` to `.env`
+and set `DATABASE_URL` to the connection for your `carecahub` database.
+
 ```bash
-$ yarn install
+yarn install --frozen-lockfile
 ```
+
+For an empty database, create the `carecahub` schema in MySQL and run
+`yarn db:migrate` from this `api` directory to create the tables. If the tables
+already exist from the scripts in `mysql/`, set `DATABASE_URL` to that database
+and start the API directly. To populate a fresh schema for the demonstration,
+run the [sample data import](../mysql/README.md#carga-completa-recomendada).
 
 ## Compile and run the project
 
@@ -49,9 +58,17 @@ $ yarn start:prod
 With the API running, access Swagger UI at [http://localhost:3000/docs](http://localhost:3000/docs).
 The OpenAPI document is also available at `/docs-json`.
 
-`User` has a complete documented contract. Group, Mentor, Project,
-Repository, Student, Teacher and Ticket are visible as scaffolds: their routes
-and empty DTOs are documented, but their domain contracts are still pending.
+The Swagger UI supports creating, listing, reading, updating and removing records
+for all nine resources. The `GroupMember` routes identify a record by both group
+and student IDs.
+
+The three `Queries` tags contain the SQL JOIN endpoints:
+
+| Relationship | Swagger paths |
+| --- | --- |
+| 1:1 | `/queries/one-to-one/student-profiles`, `/queries/one-to-one/mentor-profiles`, `/queries/one-to-one/group-projects` |
+| 1:N | `/queries/one-to-many/project-repositories`, `/queries/one-to-many/project-tickets`, `/queries/one-to-many/assignee-workloads` |
+| N:N | `/queries/many-to-many/group-rosters`, `/queries/many-to-many/student-memberships`, `/queries/many-to-many/student-teammates` |
 
 ## Run tests
 
@@ -80,6 +97,8 @@ $ mau deploy
 With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
 
 ## Observability
+
+Set both `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` to enable NestJS Observe.
 
 In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
 
